@@ -1,234 +1,462 @@
-# DPDP Shield
+# 🛡️ DPDP SHIELD
 
-**AI-Powered Indian Personal Data Detection, Protection and Redaction Platform**
+### Your Data. Your Control. Your Privacy.
 
-> **Current Status (Commit 3 — Documentation):** Commits 1–3 complete the **Phase 1 Foundation**: repository structure, FastAPI backend skeleton (`/` and `/health`), React + TypeScript + Tailwind landing page, and comprehensive project documentation. **PII detection, redaction, database persistence, authentication, AI gateway forwarding, and evaluation benchmarks are planned and not yet implemented.**
->
-> **Important Disclaimer:** DPDP Shield is a **privacy engineering tool**, not a legal compliance guarantee. It is not certified for, and does not guarantee compliance with, India's [Digital Personal Data Protection Act, 2023](https://www.indiacode.nic.in/handle/123456789/21865) or the **Digital Personal Data Protection Rules, 2025**.
+**An AI-powered Indian Personal Data Detection, Protection and Redaction Platform.**
+
+![Project](https://img.shields.io/badge/PROJECT-DPDP%20SHIELD-2563EB?style=for-the-badge)
+![Domain](https://img.shields.io/badge/DOMAIN-CYBERSECURITY-0891B2?style=for-the-badge)
+![Status](https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-8B5CF6?style=for-the-badge)
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+
+> 🔐 **Privacy should happen before data leaves your application — not after it gets exposed.**
 
 ---
 
-## 1. Introduction
+## 🌌 01 — The Big Idea
 
-DPDP Shield is a portfolio-quality software platform designed to detect, classify, review, and redact sensitive Indian personal data in user-provided text before it is forwarded to external AI services or third-party applications.
+Imagine sending a prompt to an AI application:
 
-Target identifier categories (planned):
-- Aadhaar numbers
-- PAN numbers
-- Indian phone numbers
-- Email addresses
-- UPI IDs
-- Bank account numbers
-- IFSC codes
-- Personal addresses
+```text
+Please help me prepare a customer report.
 
-## 2. Problem Statement
-
-Engineering teams in India frequently send unstructured text—support tickets, operational notes, chat transcripts, and LLM prompts—to third-party services and generative AI APIs. Existing PII scanners are often optimized for Western identifier formats, leading to missed Indian identifiers, false positives on digit-heavy non-PII (e.g., invoice/order IDs), poor handling of Hinglish/Tanglish text, and accidental outbound leakage.
-
-## 3. Proposed Solution
-
-DPDP Shield introduces a modular **Privacy Gateway** that intercepts user-submitted text, runs Indian-specific detection and validation, classifies risk, applies configurable redaction policies, enables optional human review, and forwards **only sanitized payloads** to downstream providers (fail-closed if protection fails).
-
-## 4. Project Objectives
-
-1. Provide extensible, modular detection tailored for Indian personal identifiers.
-2. Reduce false positives through structural/format validation and contextual cues.
-3. Offer configurable redaction modes (full redaction, partial masking, category-based placeholders).
-4. Enforce privacy-by-design practices: data minimization, no unnecessary raw prompt storage, and PII-free audit metadata.
-5. Measure effectiveness empirically using a synthetic, reproducible evaluation harness.
-
-## 5. Target Users & Practical Use Cases
-
-- **Backend & AI Developers:** Scrub outbound LLM prompts and API payloads before calling external providers.
-- **Security & Privacy Engineers:** Enforce category-based redaction policies and audit metadata without storing raw PII.
-- **Product Teams in India:** Reduce accidental exposure of sensitive customer details in support logs and internal tools.
-
-## 6. Key Planned Features
-
-*None of the items below are implemented yet; they reflect Phases 2–6.*
-
-- **Indian PII Detection:** Microsoft Presidio, spaCy, regex patterns, custom Indian recognizers, and validators.
-- **Risk Classification & Policy Engine:** Category-level rules (`redact`, `mask`, `block`, `warn`, `allow`).
-- **Redaction Engine:** Full redaction, partial masking, and placeholder replacement.
-- **Privacy Gateway & Review Workflow:** Human-in-the-loop review before forwarding to a mock/external AI provider.
-- **Authentication & Audit Trail:** JWT auth, Argon2id password hashing, scoped API keys, and PII-free audit logs.
-- **Multilingual & Code-Mixed Support (Future):** English, Hinglish, Tanglish, and informal text evaluation.
-
-## 7. System Architecture Overview
-
-```mermaid
-flowchart LR
-    Input["User Input"] --> GW["Privacy Gateway"]
-    GW --> Detect["PII Detection Engine"]
-    Detect --> Risk["Risk Classification"]
-    Risk --> Policy["Policy Engine"]
-    Policy --> Redact["Redaction Engine"]
-    Redact --> Review["User Review"]
-    Review --> Provider["External AI Provider"]
+Customer: Rahul
+Aadhaar: 1234 5678 9012
+PAN: ABCDE1234F
+Phone: 9876543210
+Email: rahul@example.com
 ```
 
-- **Currently implemented:** FastAPI skeleton (`GET /`, `GET /health`, `/docs`) in `backend/app/main.py` and the responsive landing page in `frontend/`.
-- **Proposed:** Gateway orchestration, detection/validation, policy engine, redaction, database persistence, authentication, and provider adapters.
+What if sensitive personal information is unintentionally sent to an external AI provider?
 
-See [System Architecture](docs/ARCHITECTURE.md) for security boundaries, module responsibilities, and error-handling design.
+This is the problem **DPDP Shield** aims to address.
 
-## 8. Technology Stack
+DPDP Shield is designed as an intelligent privacy protection layer that identifies sensitive Indian personal information, applies configurable redaction policies and prepares safer content before it reaches external AI services.
 
-| Layer | Planned Stack | Current Status |
-|-------|---------------|----------------|
-| **Frontend** | React, TypeScript, Vite, Tailwind CSS, Lucide React | **Configured (Commit 2)** |
-| **Backend** | Python, FastAPI, Uvicorn, Pydantic, python-dotenv | **Configured (Commit 1)** |
-| **Detection** | Microsoft Presidio, spaCy, custom Indian PII recognizers, optional transformers (future) | Planned (Phase 2) |
-| **Database** | PostgreSQL, SQLAlchemy, Alembic | Planned (Phases 3–5) |
-| **Security** | JWT authentication, Argon2id password hashing, environment-based secrets | Planned (Phase 5) |
-| **Testing & CI/CD** | Pytest, HTTPX *(configured)*; Vitest, Playwright, Docker, GitHub Actions *(planned)* | Partial |
+### Our mission
 
-## 9. Repository Structure
+**Detect → Classify → Protect → Review → Forward Safely**
+
+---
+
+## 🚨 02 — The Problem
+
+| Challenge | Potential risk |
+|---|---|
+| Personal information in AI prompts | Unintended data exposure |
+| Indian-specific identifiers | Generic detection limitations |
+| Unstructured text | Difficult entity identification |
+| Hinglish and Tanglish | Language and context challenges |
+| Incorrect detection | False positives and missed information |
+| External API communication | Sensitive information leaving application boundaries |
+
+### 🇮🇳 Why Indian PII?
+
+DPDP Shield focuses on personal information relevant to Indian application scenarios.
+
+| Data category | Example |
+|---|---|
+| Aadhaar | Aadhaar-like identifier |
+| PAN | PAN-like identifier |
+| Phone | Indian mobile number |
+| Email | Personal email address |
+| UPI | UPI identifier |
+| Bank account | Account number |
+| IFSC | IFSC code |
+| Address | Residential address |
+
+All development and testing examples should use fabricated identifiers, never real personal information.
+
+---
+
+## 🛡️ 03 — The Proposed Solution
+
+DPDP Shield introduces a privacy gateway between the user and external services.
+
+### Protection pipeline
+
+```mermaid
+flowchart TD
+    A["👤 User Input"] --> B["🚪 Privacy Gateway"]
+    B --> C["🔍 PII Detection"]
+    C --> D["🧠 Risk Classification"]
+    D --> E["⚙️ Policy Engine"]
+    E --> F["🔐 Redaction Engine"]
+    F --> G["👀 User Review"]
+    G --> H["✅ Sanitized Content"]
+    H --> I["🌐 External AI Provider"]
+```
+
+**Core principle:** If the protection process fails, the original sensitive payload must not be forwarded. The proposed gateway will use fail-closed processing.
+
+---
+
+## ⚡ 04 — Core Features
+
+The following are the intended capabilities. They will be implemented incrementally.
+
+- 🔍 **Intelligent PII Detection:** Identify potentially sensitive Indian personal information using patterns, custom recognizers and contextual analysis.
+- 🧠 **Context-Aware Classification:** Distinguish potential personal identifiers from ordinary numbers and unrelated text.
+- 🔐 **Smart Redaction:** Apply configurable masking and replacement policies.
+- 🚪 **Privacy Gateway:** Inspect application requests before they reach external AI providers.
+- 👤 **Human-in-the-Loop Review:** Allow users to inspect detected information and proposed redactions.
+- ⚙️ **Privacy Policies:** Configure how different personal information categories should be handled.
+- 📋 **Secure Audit Metadata:** Maintain useful processing records while minimizing exposure of original content.
+- 🌐 **Multilingual Detection:** Explore English, Hinglish, Tanglish and mixed-language text handling.
+
+### Redaction examples
+
+| Mode | Example |
+|---|---|
+| Full masking | `[REDACTED]` |
+| Partial masking | `XXXX XXXX 1234` |
+| Category replacement | `[AADHAAR_NUMBER]` |
+| Policy-based blocking | Request not forwarded |
+
+---
+
+## 🧬 05 — Detection Intelligence
+
+A hybrid detection architecture is proposed to combine deterministic techniques with contextual intelligence.
+
+```mermaid
+flowchart TD
+    A["Input Text"] --> B["Preprocessing"]
+    B --> C["Pattern Recognition"]
+    B --> D["Contextual NLP"]
+    C --> E["Entity Resolution"]
+    D --> E
+    E --> F["Structural Validation"]
+    F --> G["Classified Entities"]
+    G --> H["Policy Engine"]
+```
+
+| Technique | Responsibility |
+|---|---|
+| Regular expressions | Identify candidate patterns |
+| Custom recognizers | Handle Indian-specific identifiers |
+| Structural validation | Check formats and applicable checksums |
+| NLP | Understand contextual information |
+| Entity resolution | Combine overlapping results |
+| Evaluation engine | Measure detection quality |
+
+**Important:** A format-valid identifier is not proof that it belongs to a real person.
+
+---
+
+## 🏗️ 06 — System Architecture
+
+DPDP Shield initially follows a **modular monolith architecture** to keep development manageable and maintain clear separation of responsibilities.
+
+```mermaid
+flowchart TB
+    subgraph FRONTEND["PRESENTATION LAYER"]
+        A["React + TypeScript"]
+        B["Tailwind CSS"]
+    end
+
+    subgraph BACKEND["APPLICATION LAYER"]
+        C["FastAPI"]
+        D["Privacy Gateway"]
+        E["Detection Engine"]
+        F["Validation Engine"]
+        G["Policy Engine"]
+        H["Redaction Engine"]
+    end
+
+    subgraph STORAGE["DATA LAYER"]
+        I[("PostgreSQL")]
+        J["Audit Metadata"]
+    end
+
+    K["External AI Provider"]
+
+    A --> C
+    B -.-> A
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> K
+    C --> I
+    C --> J
+```
+
+### Architecture responsibilities
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React, TypeScript | User interface |
+| Styling | Tailwind CSS | Interface design |
+| Backend | FastAPI | Application services |
+| Detection | Presidio, spaCy, custom recognizers | PII detection |
+| Validation | Python | Identifier validation |
+| Database | PostgreSQL | Planned data persistence |
+| Security | JWT, Argon2id | Planned authentication |
+| Testing | Pytest, HTTPX | Backend verification |
+
+---
+
+## 🎨 07 — Application Experience
+
+The frontend is being designed with a modern cybersecurity SaaS direction.
+
+| Interface | Purpose |
+|---|---|
+| 🏠 Landing Page | Introduce DPDP Shield |
+| 🔍 Detection Workspace | Submit text for inspection |
+| 🧠 Detection Results | Review identified information |
+| 🔐 Redaction Preview | Inspect protected output |
+| ⚙️ Policy Management | Configure privacy rules |
+| 📊 Audit Interface | Review processing metadata |
+
+*Actual application screenshots will be added after the corresponding interfaces are implemented.*
+
+---
+
+## 🧰 08 — Technology Stack
+
+![Technology Stack](https://skillicons.dev/icons?i=python,fastapi,react,typescript,tailwind,postgres,docker,github)
+
+| Category | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| UI | Tailwind CSS |
+| Backend | Python, FastAPI |
+| PII Detection | Microsoft Presidio, spaCy |
+| Custom Detection | Python recognizers and validators |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Migrations | Alembic |
+| Authentication | JWT, Argon2id |
+| Testing | Pytest, HTTPX, Vitest, Playwright |
+| Deployment | Docker, GitHub Actions |
+
+*The stack includes planned technologies that have not yet been integrated.*
+
+---
+
+## 📁 09 — Project Structure
 
 ```text
 DPDP_Shield/
+│
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py
-│   │   ├── main.py                  # FastAPI app (GET /, GET /health)
-│   │   ├── api/                     # Planned: REST routers
-│   │   ├── core/                    # Planned: settings, auth, logging
-│   │   ├── database/                # Planned: DB session & Alembic
+│   │   ├── main.py
+│   │   ├── core/
+│   │   ├── api/
 │   │   ├── detection/
-│   │   │   ├── recognizers/         # Planned: Presidio & custom recognizers
-│   │   │   └── validators/          # Planned: format/checksum validators
-│   │   ├── models/                  # Planned: SQLAlchemy ORM models
-│   │   ├── providers/               # Planned: mock & external AI adapters
-│   │   ├── redaction/               # Planned: masking & redaction engines
-│   │   ├── schemas/                 # Planned: Pydantic schemas
-│   │   └── services/                # Planned: gateway & business logic
-│   ├── tests/                       # Planned: Pytest & HTTPX tests
-│   ├── .env.example                 # Environment variable placeholders
-│   └── requirements.txt             # Minimal backend dependencies
+│   │   │   ├── recognizers/
+│   │   │   └── validators/
+│   │   ├── redaction/
+│   │   ├── providers/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── database/
+│   ├── tests/
+│   ├── requirements.txt
+│   └── .env.example
+│
 ├── frontend/
-│   ├── public/favicon.svg
-│   ├── src/
-│   │   ├── assets/.gitkeep
-│   │   ├── components/
-│   │   │   ├── layout/              # Container, Navbar, Footer
-│   │   │   └── ui/                  # Button, SectionHeading, FeatureCard
-│   │   ├── data/landingData.ts
-│   │   ├── pages/LandingPage.tsx
-│   │   ├── styles/index.css
-│   │   ├── App.tsx
-│   │   └── main.tsx
-│   ├── index.html
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── tsconfig.app.json
-│   ├── tsconfig.node.json
-│   └── vite.config.ts
+│   └── src/
+│       ├── components/
+│       ├── pages/
+│       ├── assets/
+│       └── styles/
+│
 ├── datasets/
-│   ├── raw/.gitkeep                 # Planned: raw synthetic datasets
-│   └── processed/.gitkeep           # Planned: processed evaluation splits
-├── evaluation/.gitkeep              # Planned: benchmark scripts & reports
+│   ├── raw/
+│   └── processed/
+│
+├── evaluation/
 ├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── EVALUATION.md
-│   ├── PROJECT_OVERVIEW.md
-│   ├── ROADMAP.md
-│   └── SECURITY.md
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-## 10. Installation & Local Setup
+---
 
-### Backend (FastAPI)
+## 🔌 10 — API Reference
 
-```powershell
-# From repository root
-python -m venv backend\.venv
-backend\.venv\Scripts\Activate.ps1
-pip install -r backend\requirements.txt
+### Implemented foundation endpoints
 
-# Optional: copy env template (never commit .env)
-Copy-Item backend\.env.example backend\.env
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Application root |
+| GET | `/health` | Backend health check |
+| GET | `/docs` | Interactive API documentation |
 
-# Start backend server
-cd backend
-uvicorn app.main:app --reload
-```
+### Planned API modules
 
-- Root endpoint: `http://127.0.0.1:8000/`
-- Health endpoint: `http://127.0.0.1:8000/health`
-- Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`
-
-### Frontend (React + Vite)
-
-```powershell
-# From repository root
-npm install --prefix frontend
-npm run dev --prefix frontend
-
-# Production build & type check
-npm run build --prefix frontend
-```
-
-- Local dev server: `http://127.0.0.1:5173/`
-
-## 11. Current Development Status
-
-- **Commit 1 — Initial project structure and configuration:** Complete.
-- **Commit 2 — Initial frontend layout and UI components:** Complete.
-- **Commit 3 — Project documentation and development roadmap:** Complete.
-
-No backend PII detection, redaction, authentication, database, or AI gateway code has been implemented yet.
-
-## 12. Development Roadmap
-
-1. **Phase 1 — Foundation** *(Commits 1–3 complete)*
-2. **Phase 2 — Core PII Detection** *(Planned)*
-3. **Phase 3 — Redaction Engine** *(Planned)*
-4. **Phase 4 — Privacy Gateway** *(Planned)*
-5. **Phase 5 — Security and Authentication** *(Planned)*
-6. **Phase 6 — Evaluation and Optimization** *(Planned)*
-7. **Phase 7 — Deployment** *(Planned)*
-
-Full milestone checklist: [docs/ROADMAP.md](docs/ROADMAP.md).
-
-## 13. Testing & Evaluation Strategy
-
-- **Unit & API Testing:** Pytest and HTTPX (backend); Vitest and Playwright (planned for frontend).
-- **Detection Evaluation (Phase 6):** Precision, recall, F1-score, FPR, FNR, latency, throughput, redaction success rate, and outbound leakage checks across English, Hinglish, Tanglish, and informal mixed text using a **proposed synthetic dataset** of fabricated identifiers.
-
-Details: [docs/EVALUATION.md](docs/EVALUATION.md).
-
-## 14. Security & Privacy Considerations
-
-Planned controls include data minimization, avoiding storage of original prompts, environment-based secrets management, JWT authentication, Argon2id password hashing, fail-closed gateway behaviour, and PII-free audit logs. None of these runtime controls are implemented yet; see [docs/SECURITY.md](docs/SECURITY.md) for current limitations.
-
-## 15. Future Enhancements
-
-- Optional transformer-based NER models for improved contextual recall.
-- Expanded Indian regional language and code-mixed coverage.
-- Document/file scanning workflows beyond plain text.
-- Richer policy templates and evaluation dashboards.
+| Module | Responsibility |
+|---|---|
+| Authentication | Registration and login |
+| Detection | Sensitive entity identification |
+| Redaction | Text transformation |
+| Policies | Privacy rule management |
+| Gateway | Protected request processing |
+| Analytics | Evaluation and processing summaries |
 
 ---
 
-## Documentation Index
+## 🔬 11 — Testing and Evaluation
 
-- [Project Overview](docs/PROJECT_OVERVIEW.md)
-- [System Architecture](docs/ARCHITECTURE.md)
-- [Development Roadmap](docs/ROADMAP.md)
-- [Security & Privacy Design](docs/SECURITY.md)
-- [Evaluation Methodology](docs/EVALUATION.md)
+A privacy protection platform must be evaluated through measurable results.
 
-## Official Regulatory References
+### Proposed synthetic benchmark
 
-- **India Code — Digital Personal Data Protection Act, 2023:** <https://www.indiacode.nic.in/handle/123456789/21865>
-- **MeitY — DPDP Act, 2023:** <https://www.meity.gov.in/content/digital-personal-data-protection-act-2023>
-- **MeitY — Data Protection Framework:** <https://www.meity.gov.in/data-protection-framework>
-- **MeitY — Acts and Policies (DPDP Rules, 2025):** <https://www.meity.gov.in/content/acts-and-policies>
+An initial benchmark of 2,000 fabricated text samples is proposed.
 
-## License
+| Category | Proposed samples |
+|---|---:|
+| English | 500 |
+| Hinglish | 500 |
+| Tanglish | 500 |
+| Mixed / informal text | 500 |
+| **Total** | **2,000** |
 
-This project is licensed under the MIT License — see [LICENSE](LICENSE).
+This dataset is a development proposal, not an existing completed dataset.
+
+### Evaluation metrics
+
+| Metric | Purpose |
+|---|---|
+| Precision | Correctness of detections |
+| Recall | Coverage of sensitive entities |
+| F1-score | Balance of precision and recall |
+| False-positive rate | Incorrect detections |
+| False-negative rate | Missed sensitive entities |
+| Detection latency | Processing speed |
+| Redaction success | Effectiveness of transformations |
+| Leakage testing | Verify original PII is not forwarded |
+
+---
+
+## 🔒 12 — Security Principles
+
+Security must be integrated into every stage of the processing pipeline.
+
+- 🔐 **Data minimization:** Avoid unnecessary collection and retention.
+- 🧹 **Privacy-first logging:** Do not expose original PII in ordinary logs.
+- 🚫 **Fail-closed gateway:** Never forward unprotected data after a processing failure.
+- 🔑 **Secrets management:** Keep credentials outside source control.
+- 👤 **Access control:** Restrict protected resources.
+- 🛡️ **Input validation:** Validate incoming requests and processing results.
+- 📋 **Audit metadata:** Record processing information without unnecessarily exposing sensitive content.
+
+These are architectural principles and planned controls, not a claim that all protections are already implemented.
+
+---
+
+## 🗺️ 13 — Development Roadmap
+
+| Phase | Milestone | Status |
+|---|---|---|
+| 01 | Repository and backend foundation | ✅ |
+| 02 | Initial frontend layout | ✅ |
+| 03 | Project documentation | ✅ |
+| 04 | Indian PII detection engine | 🔜 |
+| 05 | Redaction engine | 🔜 |
+| 06 | Privacy gateway | 🔜 |
+| 07 | Authentication and security | 🔜 |
+| 08 | Evaluation and optimization | 🔜 |
+| 09 | Deployment and CI/CD | 🔜 |
+
+### Upcoming engineering milestones
+
+**Phase 04 — Detection Engine**
+- Indian PII recognizers.
+- Pattern-based detection.
+- Identifier validation.
+- Contextual detection.
+- Unit tests.
+
+**Phase 05 — Redaction Engine**
+- Full and partial masking.
+- Category-based replacement.
+- Configurable policies.
+
+**Phase 06 — Privacy Gateway**
+- Request inspection.
+- User review.
+- Mock external provider.
+- Sanitized payload forwarding.
+
+**Phase 07 — Security**
+- Authentication and authorization.
+- API key management.
+- Secure audit metadata.
+
+**Phase 08 — Evaluation**
+- Synthetic dataset.
+- Precision, recall and F1.
+- False-positive analysis.
+- Performance and leakage testing.
+
+**Phase 09 — Deployment**
+- Docker.
+- GitHub Actions.
+- Cloud deployment.
+- Final documentation.
+
+---
+
+## ⚖️ 14 — Regulatory Context
+
+DPDP Shield is being developed with reference to India's digital personal data protection framework.
+
+- [Digital Personal Data Protection Act, 2023 — India Code](https://www.indiacode.nic.in/)
+- [Ministry of Electronics and Information Technology](https://www.meity.gov.in/)
+
+**Disclaimer:** DPDP Shield is a privacy engineering project. It does not provide legal advice, guarantee legal compliance or represent an official DPDP certification.
+
+---
+
+## 🚀 15 — Future Vision
+
+The long-term goal is to develop DPDP Shield into a reusable privacy protection layer for applications processing personal information.
+
+Potential future enhancements:
+
+- Developer-friendly privacy gateway APIs.
+- Expanded Indian regional language support.
+- Document-based PII detection.
+- External AI provider integrations.
+- Advanced contextual detection.
+- Configurable privacy policy templates.
+- Reproducible detection benchmarks.
+- Advanced privacy analytics.
+
+> **We are not just building another data detection tool. We are building a protection layer for the AI-driven world.**
+
+---
+
+## 👨‍💻 16 — Developer
+
+### Kavinesh M
+
+Computer Science & Engineering  
+Sri Eshwar College of Engineering
+
+Interested in building practical software systems across AI, cybersecurity and intelligent engineering.
+
+---
+
+# 🛡️ DPDP SHIELD
+
+### Protecting Personal Data Before It Travels.
+
+**Detect intelligently. Protect responsibly. Build securely.**
+
+⭐ If you find this project interesting, consider giving the repository a star!
