@@ -1,17 +1,35 @@
 import {
+  AlertTriangle,
+  BrainCircuit,
+  Code2,
+  Container as ContainerIcon,
+  Cpu,
+  Database,
   Eye,
-  FileCheck2,
-  Globe,
+  FileWarning,
+  Globe2,
   Layers,
   Lock,
+  Monitor,
+  Radar,
   ScanSearch,
   ScrollText,
+  Server,
   ShieldAlert,
   ShieldCheck,
-  SlidersHorizontal,
+  Sparkles,
+  TestTube2,
   UserCheck,
+  Workflow,
   type LucideIcon,
 } from 'lucide-react';
+
+export interface ProblemItem {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+}
 
 export interface FeatureItem {
   id: string;
@@ -28,11 +46,22 @@ export interface PipelineStep {
   icon: LucideIcon;
 }
 
-export interface TechGroup {
+export interface ArchitectureLayer {
+  id: string;
+  layer: string;
   title: string;
-  badge: string;
-  badgeTone: 'configured' | 'planned';
-  items: { name: string; role: string }[];
+  icon: LucideIcon;
+  status: 'Configured' | 'Planned';
+  summary: string;
+  responsibilities: string[];
+}
+
+export interface TechItem {
+  name: string;
+  category: string;
+  icon: LucideIcon;
+  status: 'Configured' | 'Planned';
+  description: string;
 }
 
 export const SUPPORTED_PII_TARGETS: string[] = [
@@ -46,21 +75,52 @@ export const SUPPORTED_PII_TARGETS: string[] = [
   'Personal Addresses',
 ];
 
+export const PROBLEMS: ProblemItem[] = [
+  {
+    id: 'prompt-leakage',
+    icon: AlertTriangle,
+    title: 'Accidental Prompt Leakage',
+    description:
+      'Support tickets, KYC notes, and internal text pasted into external AI tools can inadvertently expose sensitive identifiers outside your trust boundary.',
+  },
+  {
+    id: 'western-tooling',
+    icon: Globe2,
+    title: 'Western-Centric Scanners',
+    description:
+      'Generic PII filters frequently target US/EU formats and miss Indian identifiers such as Aadhaar, PAN, UPI handles, IFSC codes, and local phone formats.',
+  },
+  {
+    id: 'false-positives',
+    icon: FileWarning,
+    title: 'Noisy False Positives',
+    description:
+      'Naive pattern matching flags invoice numbers, timestamps, and order IDs as personal data when structural validation and context are missing.',
+  },
+  {
+    id: 'no-review-gate',
+    icon: ShieldAlert,
+    title: 'Missing Pre-Flight Controls',
+    description:
+      'Without a reviewable privacy gateway, teams lack visibility into what sensitive fields are leaving their systems before third-party API calls run.',
+  },
+];
+
 export const FEATURES: FeatureItem[] = [
   {
-    id: 'pii-detection',
+    id: 'indian-pii-detection',
     icon: ScanSearch,
-    title: 'Intelligent PII Detection',
+    title: 'Indian PII Detection',
     description:
-      'Designed to recognize Indian personal identifiers using pattern matching, structural validation, and future ML-assisted recognizers.',
+      'Designed to detect Aadhaar, PAN, phone numbers, email, UPI IDs, bank account numbers, IFSC codes, and addresses using modular recognizers.',
     statusLabel: 'Planned',
   },
   {
     id: 'smart-redaction',
     icon: Layers,
-    title: 'Smart Data Redaction',
+    title: 'Smart Redaction',
     description:
-      'Configurable masking, placeholder substitution, and tokenization strategies to replace sensitive spans before text leaves your boundary.',
+      'Supports full redaction, partial masking, and category-based placeholder strategies so text stays useful without exposing sensitive values.',
     statusLabel: 'Planned',
   },
   {
@@ -68,32 +128,32 @@ export const FEATURES: FeatureItem[] = [
     icon: ShieldCheck,
     title: 'Privacy Gateway',
     description:
-      'A dedicated inspection layer intended to sit between internal applications and external AI or third-party APIs to reduce accidental exposure.',
+      'A dedicated inspection boundary intended to enforce fail-closed checks before sanitized text is forwarded to external AI providers.',
     statusLabel: 'Planned',
   },
   {
-    id: 'policy-protection',
-    icon: SlidersHorizontal,
-    title: 'Policy-Based Protection',
+    id: 'context-classification',
+    icon: Radar,
+    title: 'Context-Aware Classification',
     description:
-      'Rule-driven controls planned to let teams specify which identifier categories should be flagged, masked, blocked, or left intact.',
+      'Combines format validation with surrounding context cues to classify risk tiers and reduce false alarms on non-sensitive numbers.',
     statusLabel: 'Planned',
   },
   {
-    id: 'audit-trail',
+    id: 'human-review',
+    icon: UserCheck,
+    title: 'Human-in-the-Loop Review',
+    description:
+      'Interactive review step planned to let users inspect flagged spans and sanitized output before approving any outbound transfer.',
+    statusLabel: 'Planned',
+  },
+  {
+    id: 'audit-metadata',
     icon: ScrollText,
-    title: 'Secure Audit Trail',
+    title: 'Secure Audit Metadata',
     description:
-      'Structured event logging planned to record redaction metadata and policy decisions without storing raw sensitive payloads.',
+      'Event logging designed to capture categories, counts, and policy outcomes without persisting raw prompts or unredacted PII.',
     statusLabel: 'Planned',
-  },
-  {
-    id: 'multilingual',
-    icon: Globe,
-    title: 'Multilingual Text Support',
-    description:
-      'Future roadmap capability aimed at handling regional Indian scripts and code-mixed text alongside English. Not yet implemented.',
-    statusLabel: 'Planned · Future',
   },
 ];
 
@@ -102,7 +162,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     step: '01',
     title: 'User Input',
     description: 'Text payload, support note, or prompt enters the gateway.',
-    icon: FileCheck2,
+    icon: Code2,
   },
   {
     step: '02',
@@ -113,7 +173,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
   {
     step: '03',
     title: 'Risk Classification',
-    description: 'Matched entities are categorized by identifier type and sensitivity.',
+    description: 'Matched entities are categorized by type and sensitivity tier.',
     icon: ShieldAlert,
   },
   {
@@ -125,49 +185,134 @@ export const PIPELINE_STEPS: PipelineStep[] = [
   {
     step: '05',
     title: 'User Review',
-    description: 'Optional human-in-the-loop check before forwarding content.',
+    description: 'Optional human-in-the-loop verification prior to forwarding.',
     icon: UserCheck,
   },
   {
     step: '06',
-    title: 'Protected Output',
-    description: 'Sanitized payload is returned or routed downstream safely.',
+    title: 'Sanitized Output',
+    description: 'Protected payload is returned or routed safely downstream.',
     icon: Eye,
   },
 ];
 
-export const TECH_GROUPS: TechGroup[] = [
+export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
   {
-    title: 'Backend Foundation',
-    badge: 'Configured',
-    badgeTone: 'configured',
-    items: [
-      { name: 'Python & FastAPI', role: 'Core API service framework' },
-      { name: 'Uvicorn', role: 'ASGI development & runtime server' },
-      { name: 'Pydantic', role: 'Request & response schema validation' },
-      { name: 'Pytest & HTTPX', role: 'Testing foundation & async client' },
+    id: 'frontend-layer',
+    layer: 'Layer 01',
+    title: 'Frontend Interface',
+    icon: Monitor,
+    status: 'Configured',
+    summary: 'React, TypeScript, Vite, and Tailwind CSS client application.',
+    responsibilities: [
+      'Landing page & responsive UI components (implemented)',
+      'Planned: interactive scan, diff review & policy views',
+      'Planned: typed API client for backend communication',
     ],
   },
   {
-    title: 'Frontend Foundation',
-    badge: 'Configured',
-    badgeTone: 'configured',
-    items: [
-      { name: 'React & TypeScript', role: 'Modular, type-safe UI layer' },
-      { name: 'Vite', role: 'Fast dev server & bundler' },
-      { name: 'Tailwind CSS', role: 'Utility-first responsive styling' },
-      { name: 'Lucide React', role: 'Consistent security & UI icons' },
+    id: 'backend-layer',
+    layer: 'Layer 02',
+    title: 'Backend API & Gateway',
+    icon: Server,
+    status: 'Configured',
+    summary: 'FastAPI service providing REST endpoints and orchestration.',
+    responsibilities: [
+      'Health & root endpoints + Swagger docs (implemented)',
+      'Planned: fail-closed privacy gateway & policy engine',
+      'Planned: JWT authentication & API key verification',
     ],
   },
   {
-    title: 'Planned Integrations',
-    badge: 'Not Yet Implemented',
-    badgeTone: 'planned',
-    items: [
-      { name: 'Recognizer & Validator Engine', role: 'Indian PII detection pipeline' },
-      { name: 'Database & Audit Store', role: 'Metadata & policy persistence' },
-      { name: 'AI Gateway Connectors', role: 'Outbound prompt scrubbing layer' },
-      { name: 'Evaluation Harness', role: 'Benchmark datasets & metrics' },
+    id: 'detection-layer',
+    layer: 'Layer 03',
+    title: 'Detection & Redaction Engine',
+    icon: BrainCircuit,
+    status: 'Planned',
+    summary: 'Modular Indian PII analysis and transformation pipeline.',
+    responsibilities: [
+      'Microsoft Presidio & spaCy integration',
+      'Custom Indian recognizers & format validators',
+      'Full redaction, partial masking & overlap resolution',
     ],
+  },
+  {
+    id: 'storage-layer',
+    layer: 'Layer 04',
+    title: 'Storage & Audit Layer',
+    icon: Database,
+    status: 'Planned',
+    summary: 'PostgreSQL persistence managed via SQLAlchemy and Alembic.',
+    responsibilities: [
+      'Users, hashed API keys & redaction policies',
+      'PII-free audit event metadata and counts',
+      'No raw prompt storage by default',
+    ],
+  },
+];
+
+export const TECH_STACK: TechItem[] = [
+  {
+    name: 'React & TypeScript',
+    category: 'Frontend',
+    icon: Monitor,
+    status: 'Configured',
+    description: 'Type-safe component architecture for the web interface.',
+  },
+  {
+    name: 'Vite & Tailwind CSS',
+    category: 'Frontend',
+    icon: Sparkles,
+    status: 'Configured',
+    description: 'Fast bundling and responsive dark-mode design system.',
+  },
+  {
+    name: 'Python & FastAPI',
+    category: 'Backend',
+    icon: Server,
+    status: 'Configured',
+    description: 'High-performance async API with OpenAPI documentation.',
+  },
+  {
+    name: 'Pytest & HTTPX',
+    category: 'Testing',
+    icon: TestTube2,
+    status: 'Configured',
+    description: 'Automated backend endpoint and integration testing.',
+  },
+  {
+    name: 'Presidio & spaCy',
+    category: 'Detection',
+    icon: Cpu,
+    status: 'Planned',
+    description: 'Extensible NER and custom Indian PII recognizer pipeline.',
+  },
+  {
+    name: 'PostgreSQL & SQLAlchemy',
+    category: 'Database',
+    icon: Database,
+    status: 'Planned',
+    description: 'Relational store for policies, auth, and audit metadata.',
+  },
+  {
+    name: 'JWT & Argon2id',
+    category: 'Security',
+    icon: Lock,
+    status: 'Planned',
+    description: 'Token-based authentication and modern password hashing.',
+  },
+  {
+    name: 'Docker & GitHub Actions',
+    category: 'DevOps',
+    icon: ContainerIcon,
+    status: 'Planned',
+    description: 'Containerized runtime and automated CI/CD workflows.',
+  },
+  {
+    name: 'Evaluation Harness',
+    category: 'Quality',
+    icon: Workflow,
+    status: 'Planned',
+    description: 'Synthetic datasets measuring precision, recall, and F1.',
   },
 ];

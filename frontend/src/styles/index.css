@@ -7,7 +7,7 @@
 
 @layer base {
   html {
-    background-color: #070b14;
+    background-color: #050a14;
     color: #f1f5f9;
     scroll-behavior: smooth;
   }
@@ -15,17 +15,51 @@
   body {
     font-family: var(--font-sans);
     min-height: 100vh;
-    background-image: radial-gradient(
-      ellipse 80% 50% at 50% -20%,
-      rgba(14, 165, 233, 0.12),
-      transparent
-    );
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.16), transparent),
+      radial-gradient(ellipse 50% 40% at 85% 15%, rgba(6, 182, 212, 0.08), transparent);
   }
 }
 
 .bg-subtle-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.glass-card {
+  background: linear-gradient(
+    180deg,
+    rgba(13, 21, 38, 0.78) 0%,
+    rgba(9, 14, 27, 0.72) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.55s ease-out both;
+}
+
+.animate-fade-up-delay {
+  animation: fade-up 0.55s ease-out 0.12s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-up-delay {
+    animation: none;
+  }
 }
